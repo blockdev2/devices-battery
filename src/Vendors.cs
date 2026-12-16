@@ -340,22 +340,24 @@ static class Vendors
                                             0x22AD, 0x223A, 0x22A9, 0x227A, 0x22A4, 0x22A5, 0x220A, 0x22A7 },
             Accept = c => c.Page == 0xFFC0 && c.Usage == 1, Read = NovaFamily },
         // Aerox 3/5/9, Prime Wireless: 92 (cable) / D2 (wireless) -> [1] = (level/5 + 1) | charging<<7
-        new SsModel { Pids = new ushort[] { 0x1838, 0x183A, 0x1852, 0x1854, 0x1858, 0x185A, 0x1840, 0x1842 }, Accept = c => c.Iface == 3 && c.OutLen > 0, Read = (d, pid) => {
-            bool cable = In(pid, 0x183A, 0x1854, 0x185A, 0x1842);
+        new SsModel { Pids = new ushort[] { 0x1838, 0x183A, 0x1852, 0x1854, 0x1858, 0x185A, 0x1840, 0x1842,
+                                            0x1848, 0x184A, 0x1878, 0x187A, 0x185C, 0x185E, 0x1860, 0x1862, 0x1874, 0x1876 }, Accept = c => c.Iface == 3 && c.OutLen > 0, Read = (d, pid) => {
+            bool cable = In(pid, 0x183A, 0x1854, 0x185A, 0x1842, 0x184A, 0x187A, 0x185E, 0x1862, 0x1876);
             var r = Xfer(d, 300, 0x00, (byte)(cable ? 0x92 : 0xD2)); if (r == null || r.Length < 2) return null;
-            string n = In(pid, 0x1838, 0x183A) ? "SteelSeries Aerox 3 Wireless" : In(pid, 0x1852, 0x1854) ? "SteelSeries Aerox 5 Wireless"
-                     : In(pid, 0x1858, 0x185A) ? "SteelSeries Aerox 9 Wireless" : "SteelSeries Prime Wireless";
+            string n = In(pid, 0x1838, 0x183A, 0x1878, 0x187A) ? "SteelSeries Aerox 3 Wireless" : In(pid, 0x1852, 0x1854, 0x185C, 0x185E, 0x1860, 0x1862) ? "SteelSeries Aerox 5 Wireless"
+                     : In(pid, 0x1858, 0x185A, 0x1874, 0x1876) ? "SteelSeries Aerox 9 Wireless"
+                     : In(pid, 0x1848, 0x184A) ? "SteelSeries Prime Mini Wireless" : "SteelSeries Prime Wireless";
             var s = R("steelseries:" + Hid.Hex4(pid), n); int raw = r[1] & 0x7F;
             if (raw == 0) s.Connected = false; else if (raw <= 21) { s.Percent = (raw - 1) * 5; s.Charging = (r[1] & 0x80) != 0; }
             return s; } },
         // Rival 3 Wireless (+ Gen 2), Rival 650: AA 01 -> [0] %, [2] charging
         new SsModel { Pids = new ushort[] { 0x1830, 0x1872 }, Accept = c => c.Iface == 3 && c.OutLen > 0, Read = Rival },
         new SsModel { Pids = new ushort[] { 0x172B, 0x1726 }, Accept = c => c.Iface == 0 && c.OutLen > 0, Read = Rival },
-        // Rival Pro: 92 -> 92 00 <mouse %>
+        // Sensei Pro (UWB base station 1880; Rival Pro likely shares it): 92 -> 92 00 <mouse %, FF = no battery/mouse> <status> <base %>
         new SsModel { Pids = new ushort[] { 0x1880 }, Accept = c => c.Iface == 2 && c.OutLen > 0, Read = (d, pid) => {
             var r = d.Request(new byte[] { 0x00, 0x92 }, 500, y => y.Length >= 3 && y[0] == 0x92 && y[1] == 0);
-            if (r == null || r[2] > 100) return null;
-            var s = R("steelseries:1880", "SteelSeries Rival Pro"); s.Percent = r[2]; return s; } },
+            if (r == null || (r[2] > 100 && r[2] != 0xFF)) return null;
+            var s = R("steelseries:1880", "SteelSeries Sensei Pro"); if (r[2] == 0xFF) s.Connected = false; else s.Percent = r[2]; return s; } },
     };
 
     static Reading Rival(HidDevice d, ushort pid)

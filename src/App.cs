@@ -12,8 +12,8 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("Devices Battery")]
 [assembly: AssemblyProduct("Devices Battery")]
 [assembly: AssemblyDescription("Battery level of wireless mice and headsets in the Windows taskbar")]
-[assembly: AssemblyVersion("1.0.2.0")]
-[assembly: AssemblyFileVersion("1.0.2.0")]
+[assembly: AssemblyVersion("1.0.3.0")]
+[assembly: AssemblyFileVersion("1.0.3.0")]
 
 static class Scanner
 {
@@ -31,7 +31,7 @@ static class Scanner
 class TrayApp : ApplicationContext
 {
     [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
-    const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", RunName = "DevicesBattery";
+    const string RunKey = Setup.RunKey, RunName = Setup.RunName;
 
     // Every device seen since the app started. A device that goes to sleep (or stops answering) stays
     // listed with its last reading, dimmed, and picks up a fresh value on a later scan once it wakes.
@@ -50,7 +50,6 @@ class TrayApp : ApplicationContext
     public TrayApp()
     {
         ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
-        FixStartupPath();
         widget = new Widget(BuildMenu());
         widget.RefreshRequested += Refresh;
         widget.Show();
@@ -85,18 +84,6 @@ class TrayApp : ApplicationContext
     {
         using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue(RunName) != null;
     }
-    // If "Start with Windows" is on but points to another copy of the exe (moved, renamed, an old folder),
-    // point it at this one; otherwise Windows keeps launching a file that may no longer exist.
-    static void FixStartupPath()
-    {
-        using (var k = Registry.CurrentUser.OpenSubKey(RunKey, true))
-        {
-            string want = "\"" + Application.ExecutablePath + "\"";
-            var cur = k == null ? null : k.GetValue(RunName) as string;
-            if (cur != null && !string.Equals(cur, want, StringComparison.OrdinalIgnoreCase)) k.SetValue(RunName, want);
-        }
-    }
-
     static void ToggleStartup()
     {
         using (var k = Registry.CurrentUser.CreateSubKey(RunKey))
@@ -290,6 +277,7 @@ static class Program
             if (Updater.IsNewer(r)) { Updater.Install(r); Console.WriteLine("installed " + r.Tag); }
             return;
         }
+        if (!Setup.IsInstalledCopy(Application.ExecutablePath)) { Application.EnableVisualStyles(); Setup.Run(); return; }
         Updater.Cleanup();
         bool updated = Array.IndexOf(args, "--updated") >= 0;
         using (var mutex = new Mutex(false, "Local\\DevicesBattery"))
@@ -319,5 +307,8 @@ static class SelfTest
         Ok(Hid.Clamp100(150) == 100 && Hid.Clamp100(-3) == 0, "clamp");
         Ok(Updater.IsNewer(new Updater.Release { Version = new Version(99, 0, 0) }), "newer version");
         Ok(!Updater.IsNewer(new Updater.Release { Version = Updater.Current }), "same version");
+        Ok(Setup.IsInstalledCopy(Setup.Exe), "installed");
+        Ok(Setup.IsInstalledCopy(Setup.Exe.ToUpper()), "installed case");
+        Ok(!Setup.IsInstalledCopy(@"C:\Users\x\Downloads\DevicesBattery.exe"), "download not installed");
     }
 }

@@ -11,8 +11,8 @@ Battery level of your wireless mouse and headset, right in the Windows taskbar â
 ## Install
 
 1. Download `DevicesBattery.exe` from the [latest release](https://github.com/blockdev2/devices-battery/releases/latest).
-2. Put it in a folder of your choice (for example `%LOCALAPPDATA%\DevicesBattery`) and run it.
-3. Right-click the widget and enable **Start with Windows**.
+2. Run it from anywhere (Downloads is fine). A small setup window installs it to `%LOCALAPPDATA%\DevicesBattery`, with an optional **Start with Windows**; afterwards you can delete the downloaded file.
+3. The tray menu still has **Start with Windows** to change it later.
 
 Windows SmartScreen may warn about an unsigned app the first time; choose **More info â†’ Run anyway**.
 
@@ -38,7 +38,7 @@ The update downloads `DevicesBattery.exe` from the release over HTTPS, verifies 
 | --- | --- |
 | Logitech | HID++ mice, keyboards and headsets on Unifying / Bolt / LIGHTSPEED receivers or cable; PRO X 2 LIGHTSPEED headset |
 | Razer | Wireless mice and keyboards; BlackShark V2 HyperSpeed, V2 Pro (2023), V3, V3 Pro, V3 X; Barracuda X (2022) |
-| SteelSeries | Arctis 1 / 7 / 9 / Pro / Nova family; Aerox 3 / 5 / 9, Prime, Rival 3 / 650 / Pro |
+| SteelSeries | Arctis 1 / 7 / 9 / Pro / Nova family; Aerox 3 / 5 / 9, Prime, Prime Mini, Rival 3 / 650, Sensei Pro |
 | Corsair | Void / HS70 / HS80; Virtuoso, Void V2, HS80 MAX and Slipstream devices |
 | HyperX | Cloud III, III S, II, II Core, Alpha, Alpha 2, Flight, Stinger Core wireless |
 | Glorious, Hitscan, G-Wolves | Wireless mice |
